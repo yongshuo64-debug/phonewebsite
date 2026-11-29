@@ -15,43 +15,148 @@
 
     body {
       margin: 0;
-      padding: 12px 10px 85px;
+      padding: 10px 10px 85px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: #f4f6f8;
       color: #222;
     }
 
-    /* 頂部控制列 */
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    /* 頂部週次與重整列 */
+    .top-bar {
+      display: flex;
       gap: 8px;
+      align-items: center;
       margin-bottom: 10px;
     }
 
-    .control-group {
+    .week-box {
+      flex: 1;
       display: flex;
-      flex-direction: column;
+      align-items: center;
       background: #fff;
-      padding: 6px 8px;
+      padding: 8px 12px;
       border-radius: 8px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     }
 
-    .control-group label {
-      font-size: 11px;
+    .week-box label {
+      font-size: 13px;
       color: #666;
-      margin-bottom: 2px;
+      margin-right: 8px;
+      white-space: nowrap;
     }
 
-    .control-group select {
+    .week-box select {
+      flex: 1;
       font-size: 16px;
       font-weight: bold;
       border: none;
       background: transparent;
       color: #111;
       outline: none;
-      width: 100%;
+    }
+
+    /* 課表選擇器 */
+    .timetable-card {
+      background: #fff;
+      padding: 8px;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      margin-bottom: 12px;
+    }
+
+    .tt-grid {
+      display: grid;
+      grid-template-columns: 28px repeat(5, 1fr);
+      gap: 4px;
+      align-items: stretch;
+    }
+
+    .tt-header {
+      text-align: center;
+      font-size: 12px;
+      font-weight: bold;
+      color: #555;
+      padding: 4px 0;
+    }
+
+    .tt-period-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: bold;
+      color: #666;
+      background: #f0f2f5;
+      border-radius: 5px;
+    }
+
+    .tt-btn {
+      position: relative;
+      border: 1px solid #dce1e7;
+      background: #fafbfc;
+      border-radius: 6px;
+      padding: 6px 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #333;
+      cursor: pointer;
+      min-height: 34px;
+      line-height: 1.15;
+      word-break: break-all;
+      transition: all 0.12s;
+    }
+
+    .tt-btn.lunch-btn {
+      background: #fff8e1;
+      border-color: #ffe082;
+      color: #795548;
+    }
+
+    .tt-btn.has-data::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #43a047;
+    }
+
+    .tt-btn.active {
+      background: #1565c0 !important;
+      border-color: #0d47a1 !important;
+      color: #fff !important;
+      box-shadow: 0 2px 5px rgba(21,101,192,0.35);
+    }
+
+    .tt-btn.active.has-data::after {
+      background-color: #a5d6a7;
+    }
+
+    /* 目前選取提示 */
+    .current-banner {
+      background: #e8eaf6;
+      color: #283593;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .current-banner.unlocked {
+      background: #e3f2fd;
+      color: #0d47a1;
+    }
+
+    /* 編輯器鎖定狀態 */
+    .editor-section.locked {
+      opacity: 0.4;
+      pointer-events: none;
+      filter: grayscale(0.4);
     }
 
     /* 狀態與快捷列 */
@@ -78,13 +183,10 @@
     .mode-insert { background: #e3f2fd; color: #1565c0; }
     .mode-update { background: #fff3e0; color: #e65100; }
 
-    .quick-btns {
-      display: flex;
-      gap: 6px;
-    }
+    .quick-btns { display: flex; gap: 6px; }
 
     .btn-small {
-      padding: 6px 10px;
+      padding: 7px 11px;
       font-size: 12px;
       font-weight: bold;
       border: 1px solid #ccc;
@@ -96,7 +198,7 @@
 
     .btn-small:active { background: #eee; }
 
-    /* 5列 x 12欄 網格容器（手機直向可左右滑動，橫向自動展開） */
+    /* 5列 x 12欄 手機櫃網格 */
     .grid-wrapper {
       width: 100%;
       overflow-x: auto;
@@ -111,7 +213,7 @@
       display: grid;
       grid-template-columns: repeat(12, minmax(46px, 1fr));
       gap: 6px;
-      min-width: 618px; /* 確保手機上每格都有足夠點擊寬度 */
+      min-width: 618px;
     }
 
     .cell {
@@ -128,9 +230,7 @@
       touch-action: pan-x pan-y;
     }
 
-    .cell:active {
-      transform: scale(0.93);
-    }
+    .cell:active { transform: scale(0.93); }
 
     .slot-num {
       position: absolute;
@@ -174,8 +274,6 @@
       padding: 10px 12px;
       box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
       display: flex;
-      gap: 10px;
-      align-items: center;
       z-index: 100;
     }
 
@@ -191,22 +289,15 @@
       cursor: pointer;
     }
 
-    .btn-submit.update-btn {
-      background-color: #ef6c00;
-    }
+    .btn-submit.update-btn { background-color: #ef6c00; }
+    .btn-submit:disabled { background-color: #999; cursor: not-allowed; }
 
-    .btn-submit:disabled {
-      background-color: #999;
-      cursor: not-allowed;
-    }
-
-    /* 提示訊息 Toast */
     #toast {
       position: fixed;
       top: 16px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(30, 30, 30, 0.9);
+      background: rgba(30, 30, 30, 0.92);
       color: #fff;
       padding: 10px 18px;
       border-radius: 24px;
@@ -223,62 +314,81 @@
 </head>
 <body>
 
-  <!-- 週次 / 星期 / 節次 選單 -->
-  <div class="controls">
-    <div class="control-group">
-      <label for="weekSelect">週次</label>
+  <!-- 1. 週次選擇與重整 -->
+  <div class="top-bar">
+    <div class="week-box">
+      <label for="weekSelect">選擇週次</label>
       <select id="weekSelect"></select>
     </div>
-    <div class="control-group">
-      <label for="daySelect">星期</label>
-      <select id="daySelect"></select>
-    </div>
-    <div class="control-group">
-      <label for="periodSelect">節次</label>
-      <select id="periodSelect"></select>
-    </div>
+    <button class="btn-small" id="btnReload">重新載入</button>
   </div>
 
-  <!-- 模式狀態與快捷鍵 -->
-  <div class="toolbar">
-    <label class="mode-badge mode-insert" id="modeBadge">
-      <input type="checkbox" id="isUpdateCheckbox">
-      <span id="modeText">新增模式</span>
-    </label>
-    <div class="quick-btns">
-      <button class="btn-small" id="btnAllZero">全歸 0</button>
-      <button class="btn-small" id="btnAllOne">全設 1</button>
-      <button class="btn-small" id="btnReload">重整</button>
+  <!-- 2. 課表選擇器（45個按鈕） -->
+  <div class="timetable-card">
+    <div class="tt-grid" id="timetableGrid"></div>
+  </div>
+
+  <!-- 3. 目前選擇狀態提示 -->
+  <div class="current-banner" id="currentBanner">請先從上方課表點選要編輯的節次</div>
+
+  <!-- 4. 手機櫃編輯器（未選擇節次前鎖定） -->
+  <div class="editor-section locked" id="editorSection">
+    <div class="toolbar">
+      <label class="mode-badge mode-insert" id="modeBadge">
+        <input type="checkbox" id="isUpdateCheckbox">
+        <span id="modeText">新增模式</span>
+      </label>
+      <div class="quick-btns">
+        <button class="btn-small" id="btnAllZero">全歸 0</button>
+        <button class="btn-small" id="btnAllOne">全設 1</button>
+      </div>
     </div>
+
+    <div class="grid-wrapper">
+      <div class="cabinet-grid" id="cabinetGrid"></div>
+    </div>
+
+    <div class="hint">操作：點一下「+1」｜長按「歸 0」｜綠點代表該節已有紀錄</div>
   </div>
 
-  <!-- 5x12 手機櫃網格 -->
-  <div class="grid-wrapper">
-    <div class="cabinet-grid" id="cabinetGrid"></div>
-  </div>
-
-  <div class="hint">操作：點一下「+1」｜長按「歸 0」｜直向可左右滑動</div>
-
-  <!-- 底部送出按鈕 -->
+  <!-- 5. 底部送出按鈕 -->
   <div class="footer-bar">
-    <button class="btn-submit" id="btnSubmit">載入資料中...</button>
+    <button class="btn-submit" id="btnSubmit" disabled>請先選擇課表節次</button>
   </div>
 
   <div id="toast"></div>
 
 <script>
-  // ================= 設定區（請填入你的 GAS 資訊） =================
+  // ================= 設定區 =================
   const GAS_URL = 'https://script.google.com/macros/s/AKfycbz77lvljyYjd4xwrjouMeHL-sueNBWUcIGxfDZAjwr6Hw78jOZbCpmyD84rEk2Vc9ncFw/exec';
   const API_TOKEN = 'my_secret_token_12345';
   const TOTAL_SLOTS = 60; // 5列 x 12欄
-  // ==============================================================
 
-  let allRecords = []; // 暫存從 GAS 讀回的全部資料
-  let currentStates = new Array(TOTAL_SLOTS).fill(0); // 目前畫面上 1~60 格的數值
+  // 課表設定：dbPeriod 對應存入試算表的「第幾節」（午休=5，下午順延=6~9）
+  const TIMETABLE = [
+    { label: '1',  dbPeriod: 1, courses: ['國文', '生活科技', '創意思考', '自然探究', '英文'] },
+    { label: '2',  dbPeriod: 2, courses: ['英文', '生活科技', '創意思考', '自然探究', '公民'] },
+    { label: '3',  dbPeriod: 3, courses: ['特色活動', '選修生物', '國文', '數學A', '選修化學'] },
+    { label: '4',  dbPeriod: 4, courses: ['班(週)會', '選修生物', '數學A', '選修物理', '自主學習'] },
+    { label: '午', dbPeriod: 5, isLunch: true, courses: ['午休', '午休', '午休', '午休', '午休'] },
+    { label: '5',  dbPeriod: 6, courses: ['公民', '國文', '體(泳)育', '英文', '數學A'] },
+    { label: '6',  dbPeriod: 7, courses: ['體育', '物理增補', '選修化學', '閱讀理解', '國文'] },
+    { label: '7',  dbPeriod: 8, courses: ['數學A', '英文', '社團', '閱讀(生)', '選修物理'] },
+    { label: '8',  dbPeriod: 9, courses: ['輔導(物)', '輔導(數)', '輔導(英)', '輔導(國)', '輔導(數)'] }
+  ];
+  // ==========================================
+
+  let allRecords = [];
+  let currentStates = new Array(TOTAL_SLOTS).fill(0);
+  let selectedDay = null;      // 1~5
+  let selectedPeriod = null;   // 1~9 (dbPeriod)
+  let selectedCourseName = '';
+  let selectedPeriodLabel = '';
 
   const weekSelect = document.getElementById('weekSelect');
-  const daySelect = document.getElementById('daySelect');
-  const periodSelect = document.getElementById('periodSelect');
+  const timetableGrid = document.getElementById('timetableGrid');
+  const currentBanner = document.getElementById('currentBanner');
+  const editorSection = document.getElementById('editorSection');
   const isUpdateCheckbox = document.getElementById('isUpdateCheckbox');
   const modeBadge = document.getElementById('modeBadge');
   const modeText = document.getElementById('modeText');
@@ -286,132 +396,109 @@
   const btnSubmit = document.getElementById('btnSubmit');
   const toastEl = document.getElementById('toast');
 
-  // 初始化選單與格子
   function initUI() {
+    // 週次 1~20
     for (let i = 1; i <= 20; i++) weekSelect.add(new Option(`第 ${i} 週`, i));
-    for (let i = 1; i <= 5; i++) daySelect.add(new Option(`星期 ${i}`, i));
-    for (let i = 1; i <= 9; i++) periodSelect.add(new Option(`第 ${i} 節`, i));
 
-    // 建立 60 格（左上 1，右上 12，右下 60）
+    // 建立課表標題列
+    const headers = ['', '一', '二', '三', '四', '五'];
+    headers.forEach(h => {
+      const div = document.createElement('div');
+      div.className = 'tt-header';
+      div.textContent = h;
+      timetableGrid.appendChild(div);
+    });
+
+    // 建立 45 個課表按鈕
+    TIMETABLE.forEach(row => {
+      const pLabel = document.createElement('div');
+      pLabel.className = 'tt-period-label';
+      pLabel.textContent = row.label;
+      timetableGrid.appendChild(pLabel);
+
+      row.courses.forEach((courseName, idx) => {
+        const day = idx + 1;
+        const btn = document.createElement('button');
+        btn.className = `tt-btn ${row.isLunch ? 'lunch-btn' : ''}`;
+        btn.textContent = courseName;
+        btn.dataset.day = day;
+        btn.dataset.period = row.dbPeriod;
+        btn.addEventListener('click', () => {
+          selectSlot(day, row.dbPeriod, row.label, courseName, btn);
+        });
+        timetableGrid.appendChild(btn);
+      });
+    });
+
+    // 建立 60 格手機櫃
     cabinetGrid.innerHTML = '';
     for (let i = 0; i < TOTAL_SLOTS; i++) {
       const cell = document.createElement('div');
       cell.className = 'cell c-0';
-      cell.dataset.index = i;
       cell.innerHTML = `<span class="slot-num">${i + 1}</span><span class="status-val">0</span>`;
       bindCellEvents(cell, i);
       cabinetGrid.appendChild(cell);
     }
 
-    // 綁定選單切換與按鈕事件
-    [weekSelect, daySelect, periodSelect].forEach(sel => {
-      sel.addEventListener('change', loadCurrentSelection);
+    // 切換週次時更新課表綠點，若已選節次則同步重載該週資料
+    weekSelect.addEventListener('change', () => {
+      updateTimetableBadges();
+      if (selectedDay && selectedPeriod) {
+        loadCurrentSelection();
+      }
     });
 
     isUpdateCheckbox.addEventListener('change', updateModeUI);
-
     document.getElementById('btnAllZero').addEventListener('click', () => setAllStates(0));
     document.getElementById('btnAllOne').addEventListener('click', () => setAllStates(1));
     document.getElementById('btnReload').addEventListener('click', fetchAllData);
     btnSubmit.addEventListener('click', submitData);
   }
 
-  // 綁定單格「點按 +1 / 長按歸 0」（支援手機滑動防誤觸）
-  function bindCellEvents(cell, index) {
-    let pressTimer = null;
-    let isLongPress = false;
-    let isMoved = false;
-    let startX = 0;
-    let startY = 0;
+  // 點選課表按鈕
+  function selectSlot(day, dbPeriod, periodLabel, courseName, clickedBtn) {
+    selectedDay = day;
+    selectedPeriod = dbPeriod;
+    selectedPeriodLabel = periodLabel;
+    selectedCourseName = courseName;
 
-    cell.addEventListener('contextmenu', e => e.preventDefault());
+    // 切換按鈕選中樣式
+    document.querySelectorAll('.tt-btn.active').forEach(b => b.classList.remove('active'));
+    clickedBtn.classList.add('active');
 
-    cell.addEventListener('pointerdown', e => {
-      isLongPress = false;
-      isMoved = false;
-      startX = e.clientX;
-      startY = e.clientY;
+    // 解鎖編輯器
+    editorSection.classList.remove('locked');
+    btnSubmit.disabled = false;
 
-      pressTimer = setTimeout(() => {
-        if (!isMoved) {
-          isLongPress = true;
-          currentStates[index] = 0;
-          renderCell(index);
-          if (navigator.vibrate) navigator.vibrate(35); // 手機震動提示
-        }
-      }, 450); // 長按 0.45 秒歸 0
+    loadCurrentSelection();
+  }
+
+  // 更新課表上「已有紀錄」的綠點標記
+  function updateTimetableBadges() {
+    const w = Number(weekSelect.value);
+    const recordedSet = new Set();
+    allRecords.forEach(r => {
+      if (r.week === w) recordedSet.add(`${r.day}-${r.period}`);
     });
 
-    cell.addEventListener('pointermove', e => {
-      if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
-        isMoved = true;
-        clearTimeout(pressTimer);
-      }
-    });
-
-    cell.addEventListener('pointerup', () => {
-      clearTimeout(pressTimer);
-      if (!isLongPress && !isMoved) {
-        currentStates[index] += 1;
-        renderCell(index);
-      }
-    });
-
-    cell.addEventListener('pointercancel', () => {
-      clearTimeout(pressTimer);
+    document.querySelectorAll('.tt-btn').forEach(btn => {
+      const key = `${btn.dataset.day}-${btn.dataset.period}`;
+      btn.classList.toggle('has-data', recordedSet.has(key));
     });
   }
 
-  // 取得數值對應的顏色 class
-  function getColorClass(val) {
-    if (val <= 0) return 'c-0';
-    if (val >= 7) return 'c-7';
-    return `c-${val}`;
-  }
-
-  // 更新單格畫面
-  function renderCell(index) {
-    const cell = cabinetGrid.children[index];
-    const val = currentStates[index];
-    cell.className = `cell ${getColorClass(val)}`;
-    cell.querySelector('.status-val').textContent = val;
-  }
-
-  // 更新全部 60 格畫面
-  function renderAllCells() {
-    for (let i = 0; i < TOTAL_SLOTS; i++) renderCell(i);
-  }
-
-  // 一鍵設定全部數值
-  function setAllStates(val) {
-    currentStates.fill(val);
-    renderAllCells();
-  }
-
-  // 切換「新增 / 修改覆蓋」介面樣式
-  function updateModeUI() {
-    const isUpdate = isUpdateCheckbox.checked;
-    if (isUpdate) {
-      modeBadge.className = 'mode-badge mode-update';
-      modeText.textContent = '修改覆蓋模式';
-      btnSubmit.textContent = '覆蓋修改（60 筆）';
-      btnSubmit.classList.add('update-btn');
-    } else {
-      modeBadge.className = 'mode-badge mode-insert';
-      modeText.textContent = '新增模式';
-      btnSubmit.textContent = '送出新增（60 筆）';
-      btnSubmit.classList.remove('update-btn');
-    }
-  }
-
-  // 根據目前選取的「週次、星期、節次」載入暫存資料
+  // 載入目前選取節次的 60 格資料
   function loadCurrentSelection() {
     const w = Number(weekSelect.value);
-    const d = Number(daySelect.value);
-    const p = Number(periodSelect.value);
+    const dayNames = ['', '一', '二', '三', '四', '五'];
+    const pText = selectedPeriodLabel === '午' ? '午休' : `第 ${selectedPeriodLabel} 節`;
 
-    // 找出符合該節次的紀錄（若有多筆重複，取最後一筆覆蓋顯示）
-    const matched = allRecords.filter(r => r.week === w && r.day === d && r.period === p);
+    currentBanner.textContent = `編輯中：第 ${w} 週 星期${dayNames[selectedDay]} ${pText}（${selectedCourseName}）`;
+    currentBanner.classList.add('unlocked');
+
+    const matched = allRecords.filter(r =>
+      r.week === w && r.day === selectedDay && r.period === selectedPeriod
+    );
 
     if (matched.length > 0) {
       currentStates.fill(0);
@@ -430,8 +517,91 @@
     updateModeUI();
   }
 
-  // 從 GAS 讀取全部資料 (GET)
+  function bindCellEvents(cell, index) {
+    let pressTimer = null;
+    let isLongPress = false;
+    let isMoved = false;
+    let startX = 0, startY = 0;
+
+    cell.addEventListener('contextmenu', e => e.preventDefault());
+
+    cell.addEventListener('pointerdown', e => {
+      isLongPress = false;
+      isMoved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      pressTimer = setTimeout(() => {
+        if (!isMoved) {
+          isLongPress = true;
+          currentStates[index] = 0;
+          renderCell(index);
+          if (navigator.vibrate) navigator.vibrate(35);
+        }
+      }, 450);
+    });
+
+    cell.addEventListener('pointermove', e => {
+      if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
+        isMoved = true;
+        clearTimeout(pressTimer);
+      }
+    });
+
+    cell.addEventListener('pointerup', () => {
+      clearTimeout(pressTimer);
+      if (!isLongPress && !isMoved) {
+        currentStates[index] += 1;
+        renderCell(index);
+      }
+    });
+
+    cell.addEventListener('pointercancel', () => clearTimeout(pressTimer));
+  }
+
+  function getColorClass(val) {
+    if (val <= 0) return 'c-0';
+    if (val >= 7) return 'c-7';
+    return `c-${val}`;
+  }
+
+  function renderCell(index) {
+    const cell = cabinetGrid.children[index];
+    const val = currentStates[index];
+    cell.className = `cell ${getColorClass(val)}`;
+    cell.querySelector('.status-val').textContent = val;
+  }
+
+  function renderAllCells() {
+    for (let i = 0; i < TOTAL_SLOTS; i++) renderCell(i);
+  }
+
+  function setAllStates(val) {
+    currentStates.fill(val);
+    renderAllCells();
+  }
+
+  function updateModeUI() {
+    if (!selectedDay || !selectedPeriod) {
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = '請先選擇課表節次';
+      return;
+    }
+    const isUpdate = isUpdateCheckbox.checked;
+    if (isUpdate) {
+      modeBadge.className = 'mode-badge mode-update';
+      modeText.textContent = '修改覆蓋模式';
+      btnSubmit.textContent = '覆蓋修改（60 筆）';
+      btnSubmit.classList.add('update-btn');
+    } else {
+      modeBadge.className = 'mode-badge mode-insert';
+      modeText.textContent = '新增模式';
+      btnSubmit.textContent = '送出新增（60 筆）';
+      btnSubmit.classList.remove('update-btn');
+    }
+  }
+
   async function fetchAllData() {
+    const prevText = btnSubmit.textContent;
     btnSubmit.disabled = true;
     btnSubmit.textContent = '讀取資料中...';
     try {
@@ -439,7 +609,8 @@
       const json = await res.json();
       if (json.status === 'success') {
         allRecords = json.data || [];
-        loadCurrentSelection();
+        updateTimetableBadges();
+        if (selectedDay && selectedPeriod) loadCurrentSelection();
         showToast(`已載入 ${allRecords.length} 筆資料`);
       } else {
         showToast('讀取失敗：' + json.message);
@@ -448,22 +619,24 @@
       showToast('連線失敗，請檢查 GAS 網址');
       console.error(err);
     } finally {
-      btnSubmit.disabled = false;
-      updateModeUI();
+      if (selectedDay && selectedPeriod) {
+        btnSubmit.disabled = false;
+        updateModeUI();
+      } else {
+        btnSubmit.textContent = '請先選擇課表節次';
+      }
     }
   }
 
-  // 送出 60 筆資料給 GAS (POST)
   async function submitData() {
+    if (!selectedDay || !selectedPeriod) return;
     const w = Number(weekSelect.value);
-    const d = Number(daySelect.value);
-    const p = Number(periodSelect.value);
     const isUpdate = isUpdateCheckbox.checked;
 
     const records = currentStates.map((status, idx) => ({
       week: w,
-      day: d,
-      period: p,
+      day: selectedDay,
+      period: selectedPeriod,
       slot: idx + 1,
       status: status
     }));
@@ -484,12 +657,14 @@
       const result = await res.json();
 
       if (result.status === 'success') {
-        // 同步更新前端暫存，不需重新抓全部資料
         if (isUpdate) {
-          allRecords = allRecords.filter(r => !(r.week === w && r.day === d && r.period === p));
+          allRecords = allRecords.filter(r =>
+            !(r.week === w && r.day === selectedDay && r.period === selectedPeriod)
+          );
         }
         allRecords.push(...records);
         isUpdateCheckbox.checked = true;
+        updateTimetableBadges();
         showToast(isUpdate ? '修改覆蓋成功！' : '新增 60 筆成功！');
       } else {
         showToast('送出失敗：' + result.message);
@@ -503,7 +678,6 @@
     }
   }
 
-  // 顯示短暫提示
   let toastTimer = null;
   function showToast(msg) {
     toastEl.textContent = msg;
@@ -512,7 +686,6 @@
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
   }
 
-  // 啟動
   initUI();
   fetchAllData();
 </script>
