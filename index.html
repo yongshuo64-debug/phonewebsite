@@ -107,6 +107,12 @@
       transition: all 0.12s;
     }
 
+    .tt-btn.morning-btn {
+      background: #e8f5e9;
+      border-color: #c8e6c9;
+      color: #2e7d32;
+    }
+
     .tt-btn.lunch-btn {
       background: #fff8e1;
       border-color: #ffe082;
@@ -364,17 +370,17 @@
   const API_TOKEN = 'my_secret_token_12345';
   const TOTAL_SLOTS = 60; // 5列 x 12欄
 
-  // 課表設定：dbPeriod 對應存入試算表的「第幾節」（午休=5，下午順延=6~9）
+  // 課表設定：dbPeriod 對應存入試算表的「第幾節」（早自修=1，第1~4節=2~5，午休=6，第5~7節=7~9）
   const TIMETABLE = [
-    { label: '1',  dbPeriod: 1, courses: ['國文', '生活科技', '創意思考', '自然探究', '英文'] },
-    { label: '2',  dbPeriod: 2, courses: ['英文', '生活科技', '創意思考', '自然探究', '公民'] },
-    { label: '3',  dbPeriod: 3, courses: ['特色活動', '選修生物', '國文', '數學A', '選修化學'] },
-    { label: '4',  dbPeriod: 4, courses: ['班(週)會', '選修生物', '數學A', '選修物理', '自主學習'] },
-    { label: '午', dbPeriod: 5, isLunch: true, courses: ['午休', '午休', '午休', '午休', '午休'] },
-    { label: '5',  dbPeriod: 6, courses: ['公民', '國文', '體(泳)育', '英文', '數學A'] },
-    { label: '6',  dbPeriod: 7, courses: ['體育', '物理增補', '選修化學', '閱讀理解', '國文'] },
-    { label: '7',  dbPeriod: 8, courses: ['數學A', '英文', '社團', '閱讀(生)', '選修物理'] },
-    { label: '8',  dbPeriod: 9, courses: ['輔導(物)', '輔導(數)', '輔導(英)', '輔導(國)', '輔導(數)'] }
+    { label: '早', dbPeriod: 1, isMorning: true, courses: ['早自修', '早自修', '早自修', '早自修', '早自修'] },
+    { label: '1',  dbPeriod: 2, courses: ['國文', '生活科技', '創意思考', '自然探究', '英文'] },
+    { label: '2',  dbPeriod: 3, courses: ['英文', '生活科技', '創意思考', '自然探究', '公民'] },
+    { label: '3',  dbPeriod: 4, courses: ['特色活動', '選修生物', '國文', '數學A', '選修化學'] },
+    { label: '4',  dbPeriod: 5, courses: ['班(週)會', '選修生物', '數學A', '選修物理', '自主學習'] },
+    { label: '午', dbPeriod: 6, isLunch: true, courses: ['午休', '午休', '午休', '午休', '午休'] },
+    { label: '5',  dbPeriod: 7, courses: ['公民', '國文', '體(泳)育', '英文', '數學A'] },
+    { label: '6',  dbPeriod: 8, courses: ['體育', '物理增補', '選修化學', '閱讀理解', '國文'] },
+    { label: '7',  dbPeriod: 9, courses: ['數學A', '英文', '社團', '閱讀(生)', '選修物理'] }
   ];
   // ==========================================
 
@@ -419,7 +425,11 @@
       row.courses.forEach((courseName, idx) => {
         const day = idx + 1;
         const btn = document.createElement('button');
-        btn.className = `tt-btn ${row.isLunch ? 'lunch-btn' : ''}`;
+        let extraClass = '';
+        if (row.isMorning) extraClass = 'morning-btn';
+        else if (row.isLunch) extraClass = 'lunch-btn';
+
+        btn.className = `tt-btn ${extraClass}`.trim();
         btn.textContent = courseName;
         btn.dataset.day = day;
         btn.dataset.period = row.dbPeriod;
@@ -491,7 +501,9 @@
   function loadCurrentSelection() {
     const w = Number(weekSelect.value);
     const dayNames = ['', '一', '二', '三', '四', '五'];
-    const pText = selectedPeriodLabel === '午' ? '午休' : `第 ${selectedPeriodLabel} 節`;
+    let pText = `第 ${selectedPeriodLabel} 節`;
+    if (selectedPeriodLabel === '早') pText = '早自修';
+    else if (selectedPeriodLabel === '午') pText = '午休';
 
     currentBanner.textContent = `編輯中：第 ${w} 週 星期${dayNames[selectedDay]} ${pText}（${selectedCourseName}）`;
     currentBanner.classList.add('unlocked');
